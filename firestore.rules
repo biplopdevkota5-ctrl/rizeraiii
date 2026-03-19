@@ -1,0 +1,130 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * NOVARIS AI SECURITY RULES - PROTOTYPING MODE
+     *
+     * CORE PHILOSOPHY:
+     * This ruleset enforces a strict user-ownership model where all user-specific data is 
+     * nested under a primary /users/{userId} path. Authorization is primarily handled 
+     * by comparing the path's userId with the authenticated user's UID.
+     *
+     * DATA STRUCTURE:
+     * - /subscription_plans: Global, read-only collection for all users.
+     * - /users/{userId}: The root of all private data, including profiles, subscriptions, 
+     *   conversations, and usage tracking.
+     *
+     * KEY SECURITY DECISIONS:
+     * - Authorization Independence: User IDs are denormalized onto nested documents 
+     *   (e.g., messages, conversations) to allow for fast, direct ownership checks 
+     *   without requiring expensive get() calls to parent documents.
+     * - Prototyping Flexibility: While ownership is strictly enforced, the specific 
+     *   schema of data (fields and types) is not validated to allow for rapid 
+     *   frontend iteration.
+     * - Immutability of Ownership: Once a document is created under a user's path, 
+     *   the internal 'userId' or relationship fields are made immutable.
+     */
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    /** @description Checks if the user is authenticated with any provider. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the provided ID matches the authenticated user's UID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Verifies ownership and ensures the document exists for updates/deletes. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Publicly readable subscription plans. Writes are denied for all users.
+     * @path /subscription_plans/{planId}
+     * @allow get, list: (authenticated or anonymous)
+     * @deny create, update, delete: (any user)
+     * @principle Public Read with Admin-Only Writes.
+     */
+    match /subscription_plans/{planId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description User profile management. Users can only see and manage their own profile.
+     * @path /users/{userId}
+     * @allow create: if auth.uid matches path and data.id matches path.
+     * @deny get: if auth.uid does not match userId.
+     * @principle Self-Creation and Ownership.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Records of user subscriptions. Scoped to the individual user.
+       * @path /users/{userId}/subscriptions/{userSubscriptionId}
+       * @allow list: if authenticated user matches userId in path.
+       * @deny create: if userId field in data does not match path.
+       * @principle Path-based ownership with relational integrity check.
+       */
+      match /subscriptions/{userSubscriptionId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description AI Conversations. Only the owner can view or modify their chat history.
+       * @path /users/{userId}/conversations/{conversationId}
+       * @allow update: if owner is authenticated and userId field is unchanged.
+       * @deny list: if requesting user is not the owner of the path.
+       * @principle Document ownership for writes and path-scoped queries.
+       */
+      match /conversations/{conversationId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Individual chat messages.
+         * @path /users/{userId}/conversations/{conversationId}/messages/{messageId}
+         * @allow create: if data.conversationId matches path to ensure integrity.
+         * @deny update: if user attempts to change conversationId or ownerId.
+         * @principle Relational integrity and deep-nested ownership.
+         */
+        match /messages/{messageId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.conversationId == conversationId;
+          allow update: if isExistingOwner(userId) && request.resource.data.conversationId == resource.data.conversationId;
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+
+      /**
+       * @description Daily usage tracking for rate limiting.
+       * @path /users/{userId}/daily_usage/{dateId}
+       * @allow get: if owner is authenticated.
+       * @deny create: if userId in data does not match the parent user.
+       * @principle Secure usage tracking linked to user identity.
+       */
+      match /daily_usage/{dateId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}

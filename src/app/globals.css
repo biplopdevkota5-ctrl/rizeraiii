@@ -1,0 +1,207 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 224 71.4% 4.1%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 71.4% 4.1%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 71.4% 4.1%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 1.5rem;
+  }
+
+  .dark {
+    --background: 224 71.4% 4.1%;
+    --foreground: 210 40% 98%;
+    --card: 224 71.4% 4.1%;
+    --card-foreground: 210 40% 98%;
+    --popover: 224 71.4% 4.1%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 transition-colors duration-500;
+  }
+}
+
+.gemini-shimmer {
+  background: linear-gradient(
+    90deg,
+    #4285f4 0%,
+    #9b72cb 25%,
+    #d96570 50%,
+    #9b72cb 75%,
+    #4285f4 100%
+  );
+  background-size: 200% auto;
+  animation: shimmer 4s linear infinite;
+  -webkit-background-clip: text;
+  -webkit-fill-color: transparent;
+  color: transparent;
+}
+
+@keyframes shimmer {
+  to { background-position: 200% center; }
+}
+
+.rainbow-thinking-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  padding: 4px;
+  background: conic-gradient(
+    from 0deg,
+    #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8f00ff, #ff0000
+  );
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: destination-out;
+  animation: rotate-rainbow 1.5s linear infinite;
+}
+
+@keyframes rotate-rainbow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* HIGH-FIDELITY GLOWING NAME NOVARIS AI */
+.glowing-name-novaris {
+  @apply font-black tracking-tighter uppercase;
+  background: linear-gradient(135deg, #4285f4 0%, #9b72cb 50%, #d96570 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 15px rgba(66, 133, 244, 0.9));
+  animation: logo-glow 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes logo-glow {
+  from {
+    filter: drop-shadow(0 0 10px rgba(66, 133, 244, 0.7));
+    opacity: 0.9;
+  }
+  to {
+    filter: drop-shadow(0 0 30px rgba(155, 114, 203, 1));
+    opacity: 1;
+  }
+}
+
+/* HOLOGRAM BOX MANIFESTATION */
+.hologram-box {
+  @apply relative p-8 rounded-[2.5rem] bg-black/40 border border-primary/30 shadow-2xl overflow-hidden backdrop-blur-3xl;
+  background-image: 
+    linear-gradient(rgba(66, 133, 244, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(66, 133, 244, 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+  animation: hologram-flicker 4s infinite;
+}
+
+@keyframes hologram-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.85; transform: scale(0.99); }
+  98% { opacity: 0.9; transform: scale(1.01); }
+}
+
+.animate-spin-slow {
+  animation: spin 3s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* BUBBLE-FREE MOBILE UI */
+.chat-bubble-user {
+  @apply bg-secondary/80 text-foreground rounded-2xl px-4 py-2.5 max-w-[92%] ml-auto shadow-sm border border-white/5;
+}
+
+/* CLEAR-TEXT AI FLOW (GEMINI STYLE) */
+.chat-bubble-ai-clear {
+  @apply text-foreground w-full py-1 leading-relaxed;
+}
+
+.sidebar-item-active {
+  @apply bg-primary/10 text-primary font-medium;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-muted-foreground/20 rounded-full;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground/40;
+}
+
+/* NOVARIS LOGO CLARITY PROTOCOL (85% SCALE) */
+.logo-container-novaris {
+  @apply relative flex items-center justify-center overflow-hidden;
+}
+
+.logo-image-novaris {
+  @apply w-[85%] h-[85%] object-contain;
+}
+
+.shimmer-text {
+  @apply animate-pulse bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent bg-[length:200%_auto];
+}
+
+.ease-novaris {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-panel {
+  @apply bg-background/60 backdrop-blur-3xl border border-white/5 shadow-2xl;
+}
+
+/* MOBILE COMFORT UTILS */
+@media (max-width: 768px) {
+  .mobile-input-container {
+    @apply px-2 pb-6 pt-2 bg-background/95 backdrop-blur-xl border-t border-border/20;
+  }
+  .mobile-header {
+    @apply h-14 px-3;
+  }
+  .mobile-logo-text {
+    @apply text-base;
+  }
+}

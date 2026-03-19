@@ -1,0 +1,407 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile within the Novaris AI application, storing user-specific data, preferences, and their current subscription status. It links to the external authentication system's user ID.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity. This ID should correspond to the user ID from the external authentication system (e.g., Firebase Auth UID or Google OAuth ID)."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's display name."
+        },
+        "profileImageUrl": {
+          "type": "string",
+          "description": "URL to the user's profile image, typically obtained from OAuth providers.",
+          "format": "uri"
+        },
+        "currentAiMode": {
+          "type": "string",
+          "description": "The user's currently selected AI mode (e.g., 'Novaris Normal', 'Novaris Deluxe', 'Novaris Premium'). This dictates which AI model is used for new chats by default."
+        },
+        "theme": {
+          "type": "string",
+          "description": "The user's preferred UI theme ('dark' or 'light')."
+        },
+        "activeSubscriptionPlanId": {
+          "type": "string",
+          "description": "Reference to the active subscription plan ID this user is currently entitled to. Null if no paid subscription. (Relationship: SubscriptionPlan 1:N UserProfile)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "currentAiMode",
+        "theme",
+        "createdAt"
+      ]
+    },
+    "SubscriptionPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SubscriptionPlan",
+      "type": "object",
+      "description": "Defines the details of various subscription plans available in Novaris AI, such as price, features, and associated payment links.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SubscriptionPlan entity (e.g., 'deluxe', 'premium', 'normal')."
+        },
+        "name": {
+          "type": "string",
+          "description": "The display name of the subscription plan (e.g., 'Novaris Deluxe', 'Novaris Premium', 'Novaris Normal')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the subscription plan's benefits."
+        },
+        "pricePerMonth": {
+          "type": "number",
+          "description": "The monthly cost of the subscription plan in USD. 0 for free plans."
+        },
+        "associatedAiModel": {
+          "type": "string",
+          "description": "The primary AI model used by this plan (e.g., 'Claude API', 'OpenAI API', 'Groq API')."
+        },
+        "dailyFreeUsageLimit": {
+          "type": "number",
+          "description": "The number of free prompts allowed per day for non-subscribers of this plan. 0 for unlimited or strictly paid plans."
+        },
+        "paypalPaymentUrl": {
+          "type": "string",
+          "description": "URL for PayPal payment integration for this specific plan, if applicable.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "pricePerMonth",
+        "associatedAiModel",
+        "dailyFreeUsageLimit"
+      ]
+    },
+    "UserSubscription": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserSubscription",
+      "type": "object",
+      "description": "Records an instance of a user's active or past subscription to a SubscriptionPlan, tracking payment and status.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserSubscription entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who owns this subscription. (Relationship: UserProfile 1:N UserSubscription)"
+        },
+        "subscriptionPlanId": {
+          "type": "string",
+          "description": "Reference to the SubscriptionPlan type for this subscription. (Relationship: SubscriptionPlan 1:N UserSubscription)"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "The date and time when the subscription became active.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "The date and time when the subscription is set to expire or has expired. Null for ongoing subscriptions.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the subscription (e.g., 'active', 'cancelled', 'expired', 'pending')."
+        },
+        "paymentTransactionId": {
+          "type": "string",
+          "description": "Identifier from the payment gateway (e.g., PayPal) for this subscription transaction."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when this subscription record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when this subscription record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "subscriptionPlanId",
+        "startDate",
+        "status",
+        "paymentTransactionId",
+        "createdAt"
+      ]
+    },
+    "Conversation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Conversation",
+      "type": "object",
+      "description": "Represents a single chat session between a user and the AI, containing multiple messages.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Conversation entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who owns this conversation. (Relationship: UserProfile 1:N Conversation)"
+        },
+        "title": {
+          "type": "string",
+          "description": "A brief, descriptive title for the conversation, possibly auto-generated or user-editable."
+        },
+        "aiMode": {
+          "type": "string",
+          "description": "The AI mode (e.g., 'Novaris Normal', 'Novaris Deluxe', 'Novaris Premium') under which this conversation was initiated."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the conversation was initiated.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the conversation was last updated (e.g., a new message was added).",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "aiMode",
+        "createdAt"
+      ]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "Represents an individual message within a conversation, distinguishing between user prompts and AI responses.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Message entity."
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Reference to the Conversation this message belongs to. (Relationship: Conversation 1:N Message)"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the sender ('user' or 'assistant')."
+        },
+        "content": {
+          "type": "string",
+          "description": "The text content of the message."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the message was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "conversationId",
+        "role",
+        "content",
+        "createdAt"
+      ]
+    },
+    "UserDailyUsage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserDailyUsage",
+      "type": "object",
+      "description": "Tracks a user's daily usage of specific AI modes to enforce limits, especially for non-subscribed features.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserDailyUsage entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile whose usage is being tracked. (Relationship: UserProfile 1:N UserDailyUsage)"
+        },
+        "date": {
+          "type": "string",
+          "description": "The specific date for which usage is being tracked (YYYY-MM-DD).",
+          "format": "date"
+        },
+        "deluxeFreeUsageCount": {
+          "type": "number",
+          "description": "Count of prompts used in 'Novaris Deluxe' mode by non-subscribed users on this specific date."
+        },
+        "lastUsedAt": {
+          "type": "string",
+          "description": "Timestamp of the last recorded usage event for this user on this date.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "deluxeFreeUsageCount"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "google.com",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile data, preferences, and subscription status. The document ID `{userId}` matches the Firebase Authentication UID. Includes denormalized 'id' matching 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/subscription_plans/{planId}",
+        "definition": {
+          "entityName": "SubscriptionPlan",
+          "schema": {
+            "$ref": "#/backend/entities/SubscriptionPlan"
+          },
+          "description": "Defines global details for available subscription plans (e.g., 'normal', 'deluxe', 'premium'). This collection is publicly readable.",
+          "params": [
+            {
+              "name": "planId",
+              "description": "The unique identifier for a specific subscription plan (e.g., 'deluxe', 'premium')."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/subscriptions/{userSubscriptionId}",
+        "definition": {
+          "entityName": "UserSubscription",
+          "schema": {
+            "$ref": "#/backend/entities/UserSubscription"
+          },
+          "description": "Records an instance of a user's active or past subscription. The document includes denormalized 'userId' for authorization independence, ensuring that only the owning user can access their subscriptions.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "userSubscriptionId",
+              "description": "The unique identifier for a specific user subscription record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/conversations/{conversationId}",
+        "definition": {
+          "entityName": "Conversation",
+          "schema": {
+            "$ref": "#/backend/entities/Conversation"
+          },
+          "description": "Represents a single chat session between a user and the AI. The document includes denormalized 'userId' for authorization independence, ensuring only the owning user can access their conversations.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "conversationId",
+              "description": "The unique identifier for a specific conversation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/conversations/{conversationId}/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": {
+            "$ref": "#/backend/entities/Message"
+          },
+          "description": "Stores individual messages within a conversation. To ensure authorization independence, each message document includes denormalized 'userId' (as 'ownerId') from the parent conversation and 'conversationId', allowing rules to verify ownership without parent document lookups.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "conversationId",
+              "description": "The unique identifier for the parent conversation."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier for a specific message within the conversation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/daily_usage/{dateId}",
+        "definition": {
+          "entityName": "UserDailyUsage",
+          "schema": {
+            "$ref": "#/backend/entities/UserDailyUsage"
+          },
+          "description": "Tracks a user's daily AI usage, particularly for enforcing free tier limits. The document ID `{dateId}` is typically 'YYYY-MM-DD'. Includes denormalized 'userId' for authorization independence, ensuring only the owning user or server can access/modify their usage records.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "dateId",
+              "description": "The specific date for which usage is being tracked, formatted as 'YYYY-MM-DD'."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure for Novaris AI is designed around strong user ownership and strict adherence to authorization independence. All user-specific data is rooted under a `/users/{userId}` top-level collection, where `{userId}` directly corresponds to the authenticated Firebase `request.auth.uid`."
+  }
+}
